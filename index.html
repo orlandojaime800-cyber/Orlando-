@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskHub — Marketplace de Tarefas em TON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060a;--s1:#0d0d14;--s2:#13131d;
+  --border:#ffffff0c;--bhi:#ffffff18;
+  --text:#ddddf0;--muted:#5a5a72;
+  --accent:#00ffcc;--accent2:#ff3c6e;
+  --ton:#0ea5e9;--green:#00e5a0;--yellow:#f5c518;
+  --r:10px;--rl:18px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.65;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%)}
+.glow{position:fixed;border-radius:50%;filter:blur(140px);pointer-events:none;z-index:0;opacity:.12}
+.g1{width:700px;height:700px;background:var(--accent);top:-300px;left:-200px}
+.g2{width:500px;height:500px;background:var(--accent2);bottom:-200px;right:-100px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#06060aee;backdrop-filter:blur(20px);z-index:100}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text);display:flex;align-items:center;gap:10px}
+.logo em{color:var(--accent);font-style:normal}
+.logo-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--r);font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;border:none;transition:all .2s;text-decoration:none;letter-spacing:.3px}
+.btn-primary{background:var(--accent);color:#000;font-weight:600}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 8px 24px #00ffcc30}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--bhi);color:var(--text)}
+.btn-tg{background:#229ED9;color:#fff;font-weight:600}
+.btn-tg:hover{background:#1a8fc4;transform:translateY(-1px);box-shadow:0 8px 24px #229ED940}
+.btn-danger{background:transparent;color:var(--accent2);border:1px solid #ff3c6e30}
+.btn-danger:hover{background:#ff3c6e12;border-color:#ff3c6e60}
+.btn-sm{padding:7px 14px;font-size:11px}
+.btn-lg{padding:14px 32px;font-size:14px}
+/* HERO */
+.hero{padding:120px 0 80px;text-align:center;position:relative;z-index:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bhi);padding:6px 16px;border-radius:20px;font-size:11px;color:var(--muted);margin-bottom:36px;animation:up .7s ease both}
+.live{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:blink 2s infinite}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,10vw,130px);line-height:.92;letter-spacing:3px;margin-bottom:28px;animation:up .7s .1s ease both}
+.hero h1 .hl{-webkit-text-stroke:2px var(--accent);color:transparent}
+.hero h1 .hl2{color:var(--accent)}
+.hero-sub{font-size:14px;color:var(--muted);max-width:440px;margin:0 auto 48px;font-style:italic;line-height:1.9;animation:up .7s .2s ease both}
+.hero-ctas{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;animation:up .7s .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin:64px auto 0;max-width:620px;animation:up .7s .4s ease both}
+.stat{padding:28px 20px;text-align:center;background:var(--s1);border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:1px;display:block;margin-bottom:4px}
+.c1{color:var(--accent)}.c2{color:var(--green)}.c3{color:var(--ton)}
+.stat-l{font-size:11px;color:var(--muted);letter-spacing:.5px}
+/* SECTIONS */
+section{padding:80px 0;position:relative;z-index:1}
+.sec-label{font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,60px);letter-spacing:2px;margin-bottom:12px;line-height:1}
+.sec-sub{color:var(--muted);font-style:italic;max-width:480px;line-height:1.9}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-top:48px}
+.feat{background:var(--s1);padding:32px 28px;transition:background .2s}
+.feat:hover{background:var(--s2)}
+.feat-ico{font-size:28px;margin-bottom:16px}
+.feat-t{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:8px}
+.feat-d{font-size:12px;color:var(--muted);line-height:1.9;font-style:italic}
+@media(max-width:680px){.feat-grid{grid-template-columns:1fr}}
+.how-row{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-top:48px}
+.how-step{padding:32px 20px;text-align:center;background:var(--s1);border-right:1px solid var(--border)}
+.how-step:last-child{border-right:none}
+.how-n{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:2px;color:var(--border);line-height:1;margin-bottom:12px;transition:color .3s}
+.how-step:hover .how-n{color:var(--accent)}
+.how-t{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;margin-bottom:6px}
+.how-d{font-size:11px;color:var(--muted);font-style:italic;line-height:1.8}
+@media(max-width:680px){.how-row{grid-template-columns:1fr 1fr}}
+.cta-box{border:1px solid var(--bhi);border-radius:var(--rl);padding:72px 40px;text-align:center;background:linear-gradient(135deg,#00ffcc08,#ff3c6e08);position:relative;overflow:hidden}
+.cta-box::before{content:'TASKHUB';position:absolute;font-family:'Bebas Neue',sans-serif;font-size:200px;letter-spacing:20px;color:var(--border);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.cta-box h2{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:3px;margin-bottom:12px;position:relative}
+.cta-box p{color:var(--muted);margin-bottom:32px;font-style:italic;position:relative}
+footer{border-top:1px solid var(--border);padding:28px;text-align:center;color:var(--muted);font-size:11px;position:relative;z-index:1;letter-spacing:.3px}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:#06060acc;backdrop-filter:blur(12px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--s2);border:1px solid var(--bhi);border-radius:var(--rl);padding:44px 40px;max-width:400px;width:90%;text-align:center;transform:translateY(24px);transition:transform .3s;position:relative}
+.overlay.open .modal{transform:none}
+.modal-x{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;transition:color .2s}
+.modal-x:hover{color:var(--text)}
+.modal-ico{font-size:44px;margin-bottom:16px}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:8px}
+.modal p{color:var(--muted);margin-bottom:28px;font-size:12px;font-style:italic;line-height:1.9}
+.tg-btn-wrap{display:flex;justify-content:center;margin-bottom:12px}
+.modal-note{font-size:10px;color:var(--muted);letter-spacing:.3px}
+/* DASHBOARD */
+#app{display:none}
+.dash{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.sb-logo{padding:24px 20px;border-bottom:1px solid var(--border);font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;display:flex;align-items:center;gap:8px}
+.sb-logo em{color:var(--accent);font-style:normal}
+.sb-user{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:#000;flex-shrink:0;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.u-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-bal{font-size:11px;color:var(--green)}
+.sb-nav{flex:1;padding:8px 0}
+.sb-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;color:var(--muted);font-size:12px;border-left:3px solid transparent;transition:all .15s}
+.sb-item:hover{color:var(--text);background:var(--s2)}
+.sb-item.on{color:var(--accent);border-left-color:var(--accent);background:var(--s2)}
+.sb-ico{font-size:15px;flex-shrink:0}
+.sb-bot{padding:16px 20px;border-top:1px solid var(--border)}
+.logout{width:100%;background:none;border:1px solid var(--border);color:var(--muted);padding:9px;border-radius:var(--r);cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;transition:all .2s}
+.logout:hover{border-color:var(--accent2);color:var(--accent2)}
+.main{padding:28px 32px;overflow-y:auto;position:relative;z-index:1}
+.page{display:none}
+.page.on{display:block;animation:up .3s ease both}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap}
+.pt{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px}
+.ps{font-size:11px;color:var(--muted);font-style:italic}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.mc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:border-color .2s}
+.mc:hover{border-color:var(--bhi)}
+.mc-l{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.mc-v{font-family:'Bebas Neue',sans-serif;font-size:30px;margin-bottom:2px}
+.mc-v.ca{color:var(--accent)}.mc-v.cg{color:var(--green)}.mc-v.cy{color:var(--yellow)}.mc-v.ct{color:var(--ton)}
+.mc-s{font-size:10px;color:var(--muted)}
+@media(max-width:800px){.metrics{grid-template-columns:1fr 1fr}}
+.tasks-list{display:flex;flex-direction:column;gap:10px}
+.tc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s}
+.tc:hover{border-color:var(--bhi);transform:translateX(3px)}
+.tc-id{font-size:10px;color:var(--muted);white-space:nowrap;min-width:36px}
+.tc-info{flex:1;min-width:0}
+.tc-t{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-d{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.tc-r{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--green);white-space:nowrap}
+.badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;letter-spacing:.3px}
+.b-open{background:#00e5a010;color:var(--green);border:1px solid #00e5a025}
+.b-prog{background:#00ffcc10;color:var(--accent);border:1px solid #00ffcc25}
+.b-rev{background:#f5c51810;color:var(--yellow);border:1px solid #f5c51825}
+.b-done{background:#ffffff08;color:var(--muted);border:1px solid var(--border)}
+.b-can{background:#ff3c6e10;color:var(--accent2);border:1px solid #ff3c6e25}
+.empty{text-align:center;padding:60px;color:var(--muted);font-style:italic}
+.empty-ico{font-size:36px;margin-bottom:10px}
+.form-g{margin-bottom:18px}
+.form-l{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.3px}
+.form-i,.form-ta{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;transition:border-color .2s;outline:none}
+.form-i:focus,.form-ta:focus{border-color:var(--accent)}
+.form-ta{resize:vertical;min-height:90px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+.dep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.dep-opt{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.dep-opt:hover,.dep-opt.sel{border-color:var(--accent);color:var(--accent);background:#00ffcc08}
+.dep-opt-n{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+.dep-opt-l{font-size:10px;color:var(--muted)}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r)}
+.tx-ico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tx-ico.d{background:#00e5a012}.tx-ico.p{background:#ff3c6e12}.tx-ico.r{background:#00ffcc12}
+.tx-i{flex:1;min-width:0}
+.tx-note{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tx-date{font-size:10px;color:var(--muted)}
+.tx-amt{font-family:'Bebas Neue',sans-serif;font-size:15px;white-space:nowrap}
+.tx-amt.pos{color:var(--green)}.tx-amt.neg{color:var(--accent2)}
+.ref-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ref-link{flex:1;font-size:11px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:10px;transition:all .2s;white-space:nowrap}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.prog-wrap{margin:14px 0}
+.prog-lbls{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+.prog-bar{height:4px;background:var(--s2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;transition:width 1.2s ease}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px}
+.card-t{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:14px}
+.alert{padding:12px 16px;border-radius:var(--r);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.alert-i{background:#00ffcc0a;border:1px solid #00ffcc20;color:var(--accent)}
+.alert-w{background:#f5c5180a;border:1px solid #f5c51820;color:var(--yellow)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:500;background:var(--s2);border:1px solid var(--bhi);border-radius:var(--r);padding:13px 18px;display:flex;align-items:center;gap:8px;font-size:12px;box-shadow:0 8px 32px #00000060;transform:translateY(60px);opacity:0;transition:all .3s}
+.toast.show{transform:none;opacity:1}
+.toast.ok{border-color:#00e5a040}.toast.err{border-color:#ff3c6e40}
+.tmodal{max-width:520px;text-align:left}
+.tmodal-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.tmodal-t{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px}
+.meta-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px}
+.meta-k{color:var(--muted);width:80px;flex-shrink:0}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bhi);border-radius:3px}
+@media(max-width:720px){
+  .dash{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto}
+  .sb-nav{display:flex;overflow-x:auto}
+  .sb-item{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
+  .sb-item.on{border-bottom-color:var(--accent);border-left:none}
+  .sb-bot{display:none}
+  .main{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+
+<!-- LANDING -->
+<div id="landing">
+  <nav>
+    <div class="logo"><div class="logo-dot"></div>Task<em>Hub</em></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Como funciona</button>
+      <button class="btn btn-tg btn-sm" onclick="openLogin()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.04 9.601c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.604.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.128 14.52l-2.95-.924c-.642-.2-.654-.642.136-.953l11.5-4.431c.534-.194 1.002.13.748.036z"/></svg>
+        Entrar com Telegram
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-eyebrow"><span class="live"></span> Plataforma activa · Pagamentos em TONCOIN</div>
+      <h1>TASK<br><span class="hl">HUB</span><br><span class="hl2">TON</span></h1>
+      <p class="hero-sub">Publica tarefas, aceita trabalho e recebe em TON.<br>Sem intermediários. Pagamentos automáticos via xRocket.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" onclick="openLogin()">🚀 Começar agora</button>
+        <button class="btn btn-ghost btn-lg" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Ver como funciona ↓</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat-n c1">847</span><span class="stat-l">Tarefas publicadas</span></div>
+        <div class="stat"><span class="stat-n c2">1.240</span><span class="stat-l">TON pagos</span></div>
+        <div class="stat"><span class="stat-n c3">3.102</span><span class="stat-l">Utilizadores</span></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-label">// funcionalidades</div>
+      <h2 class="sec-title">TUDO O QUE PRECISAS</h2>
+      <p class="sec-sub">Sem taxas escondidas. Cria, aceita e paga tarefas em segundos.</p>
+      <div class="feat-grid">
+        <div class="feat"><div class="feat-ico">🔒</div><div class="feat-t">ESCROW AUTOMÁTICO</div><div class="feat-d">A recompensa fica bloqueada ao criar a tarefa. O executor só recebe após aprovação.</div></div>
+        <div class="feat"><div class="feat-ico">⚡</div><div class="feat-t">PAGAMENTOS INSTANTÂNEOS</div><div class="feat-d">Recebe em TON directamente na carteira via xRocket. Sem esperas.</div></div>
+        <div class="feat"><div class="feat-ico">👥</div><div class="feat-t">PROGRAMA DE REFERÊNCIAS</div><div class="feat-d">Ganha 0.01 TON por cada utilizador convidado. Com 25 referências podes sacar.</div></div>
+        <div class="feat"><div class="feat-ico">🛡️</div><div class="feat-t">LOGIN COM TELEGRAM</div><div class="feat-d">Autentica com a tua conta Telegram. Sem senhas, sem emails, sem friction.</div></div>
+        <div class="feat"><div class="feat-ico">💎</div><div class="feat-t">100% EM TON</div><div class="feat-d">Todos os pagamentos e saldos em TONCOIN. Transparente e verificável.</div></div>
+        <div class="feat"><div class="feat-ico">📊</div><div class="feat-t">DASHBOARD COMPLETO</div><div class="feat-d">Acompanha tarefas, transacções e referências num painel limpo e rápido.</div></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="sec-label">// como funciona</div>
+      <h2 class="sec-title">SIMPLES ASSIM</h2>
+      <p class="sec-sub" style="margin-bottom:0">Quatro passos para começar a ganhar TON.</p>
+      <div class="how-row">
+        <div class="how-step"><div class="how-n">01</div><div class="how-t">ENTRA</div><div class="how-d">Login rápido com o teu Telegram. Zero burocracia.</div></div>
+        <div class="how-step"><div class="how-n">02</div><div class="how-t">DEPOSITA</div><div class="how-d">Adiciona TON ao saldo via invoice xRocket.</div></div>
+        <div class="how-step"><div class="how-n">03</div><div class="how-t">CRIA OU ACEITA</div><div class="how-d">Publica uma tarefa ou aceita trabalho disponível.</div></div>
+        <div class="how-step"><div class="how-n">04</div><div class="how-t">RECEBE</div><div class="how-d">Aprovação liberta o pagamento automático em TON.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta-box">
+        <h2>PRONTO PARA COMEÇAR?</h2>
+        <p>Entra com o Telegram e começa a ganhar TON hoje.</p>
+        <button class="btn btn-primary btn-lg" onclick="openLogin()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.04 9.601c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.604.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.128 14.52l-2.95-.924c-.642-.2-.654-.642.136-.953l11.5-4.431c.534-.194 1.002.13.748.036z"/></svg>
+          Entrar com Telegram
+        </button>
+      </div>
+    </section>
+  </div>
+  <footer>© 2025 TaskHub · Marketplace de tarefas em TON · @TaskHub_V1_Bot</footer>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeLogin()">×</button>
+    <div class="modal-ico">💎</div>
+    <h2>ENTRAR NO TASKHUB</h2>
+    <p>Usa a tua conta Telegram para aceder.<br>Rápido, seguro, sem passwords.</p>
+    <div class="tg-btn-wrap">
+      <!-- Widget oficial do Telegram Login -->
+      <!-- Para activar em produção: vai a @BotFather → /setdomain → TaskHub_V1_Bot → adiciona o teu domínio -->
+      <script
+        async
+        src="https://telegram.org/js/telegram-widget.js?22"
+        data-telegram-login="TaskHub_V1_Bot"
+        data-size="large"
+        data-radius="10"
+        data-onauth="onTelegramAuth(user)"
+        data-request-access="write">
+      </script>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:12px" onclick="demoLogin()">
+      🧪 Demo — ver dashboard sem Telegram
+    </button>
+    <div class="modal-note">🔒 Autenticação oficial Telegram. Não armazenamos passwords.</div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="overlay" id="taskOverlay">
+  <div class="modal tmodal" id="taskModal">
+    <button class="modal-x" onclick="closeTaskModal()">×</button>
+    <div id="taskModalContent"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app">
+  <div class="dash">
+    <div class="sidebar">
+      <div class="sb-logo"><div class="logo-dot"></div>Task<em>Hub</em></div>
+      <div class="sb-user">
+        <div class="ava" id="sbAva">?</div>
+        <div><div class="u-name" id="sbName">—</div><div class="u-bal" id="sbBal">0.0000 TON</div></div>
+      </div>
+      <div class="sb-nav">
+        <div class="sb-item on" onclick="nav('home')" id="nav-home"><span class="sb-ico">🏠</span> Início</div>
+        <div class="sb-item" onclick="nav('tasks')" id="nav-tasks"><span class="sb-ico">📋</span> Tarefas</div>
+        <div class="sb-item" onclick="nav('create')" id="nav-create"><span class="sb-ico">➕</span> Criar Tarefa</div>
+        <div class="sb-item" onclick="nav('deposit')" id="nav-deposit"><span class="sb-ico">💰</span> Depositar</div>
+        <div class="sb-item" onclick="nav('wallet')" id="nav-wallet"><span class="sb-ico">💼</span> Carteira</div>
+        <div class="sb-item" onclick="nav('referral')" id="nav-referral"><span class="sb-ico">👥</span> Referências</div>
+      </div>
+      <div class="sb-bot">
+        <button class="logout" onclick="doLogout()">← Terminar sessão</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- HOME -->
+      <div class="page on" id="page-home">
+        <div class="ph">
+          <div><div class="pt" id="homeGreet">BEM-VINDO</div><div class="ps">Resumo da tua conta</div></div>
+          <button class="btn btn-primary btn-sm" onclick="nav('create')">+ Nova Tarefa</button>
+        </div>
+        <div class="metrics">
+          <div class="mc"><div class="mc-l">SALDO TON</div><div class="mc-v ca" id="m-bal">0.0000</div><div class="mc-s">disponível</div></div>
+          <div class="mc"><div class="mc-l">TAREFAS CRIADAS</div><div class="mc-v cy" id="m-created">0</div><div class="mc-s">como anunciante</div></div>
+          <div class="mc"><div class="mc-l">TAREFAS FEITAS</div><div class="mc-v cg" id="m-done">0</div><div class="mc-s">como executor</div></div>
+          <div class="mc"><div class="mc-l">REFERÊNCIAS</div><div class="mc-v ct" id="m-refs">0</div><div class="mc-s">utilizadores convidados</div></div>
+        </div>
+        <div class="card"><div class="card-t">TAREFAS RECENTES</div><div id="home-tasks-list"></div></div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="page" id="page-tasks">
+        <div class="ph">
+          <div><div class="pt">TAREFAS ABERTAS</div><div class="ps">Aceita uma tarefa e ganha TON</div></div>
+          <button class="btn btn-primary btn-sm" onclick="nav('create')">+ Publicar Tarefa</button>
+        </div>
+        <div id="tasks-list" class="tasks-list"></div>
+      </div>
+
+      <!-- CREATE -->
+      <div class="page" id="page-create">
+        <div class="ph"><div><div class="pt">CRIAR TAREFA</div><div class="ps">A recompensa fica em escrow até aprovação</div></div></div>
+        <div class="alert alert-i">ℹ️ O valor da recompensa será debitado do teu saldo TON imediatamente.</div>
+        <div class="card">
+          <div class="form-g"><label class="form-l">TÍTULO DA TAREFA *</label><input class="form-i" id="c-title" placeholder="Ex: Traduzir artigo de inglês para português"/></div>
+          <div class="form-g"><label class="form-l">DESCRIÇÃO</label><textarea class="form-ta" id="c-desc" placeholder="Descreve o trabalho em detalhe (opcional)"></textarea></div>
+          <div class="form-row">
+            <div class="form-g"><label class="form-l">RECOMPENSA (TON) *</label><input class="form-i" id="c-reward" type="number" min="0.01" step="0.01" placeholder="Ex: 0.5"/></div>
+            <div class="form-g"><label class="form-l">PRAZO</label><input class="form-i" id="c-deadline" placeholder="Ex: 24h, 3 dias (opcional)"/></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="createTask()">🚀 Publicar Tarefa</button>
+        </div>
+      </div>
+
+      <!-- DEPOSIT -->
+      <div class="page" id="page-deposit">
+        <div class="ph"><div><div class="pt">DEPOSITAR TON</div><div class="ps">Via invoice xRocket · Expira em 1h</div></div></div>
+        <div class="card">
+          <div class="card-t">ESCOLHE O VALOR</div>
+          <div class="dep-grid">
+            <div class="dep-opt" onclick="selDep(0.5,this)"><div class="dep-opt-n">0.5</div><div class="dep-opt-l">TON</div></div>
+            <div class="dep-opt" onclick="selDep(1,this)"><div class="dep-opt-n">1</div><div class="dep-opt-l">TON</div></div>
+            <div class="dep-opt" onclick="selDep(2,this)"><div class="dep-opt-n">2</div><div class="dep-opt-l">TON</div></div>
+            <div class="dep-opt" onclick="selDep(5,this)"><div class="dep-opt-n">5</div><div class="dep-opt-l">TON</div></div>
+            <div class="dep-opt" onclick="selDep(10,this)"><div class="dep-opt-n">10</div><div class="dep-opt-l">TON</div></div>
+            <div class="dep-opt" onclick="selDep('custom',this)"><div class="dep-opt-n">✏️</div><div class="dep-opt-l">Outro valor</div></div>
+          </div>
+          <div id="dep-custom-wrap" style="display:none;margin-bottom:16px"><input class="form-i" id="dep-custom-val" type="number" min="0.1" step="0.1" placeholder="Valor em TON"/></div>
+          <div id="dep-selected" style="font-size:12px;color:var(--muted);margin-bottom:16px;font-style:italic">Nenhum valor seleccionado</div>
+          <button class="btn btn-primary" style="width:100%" onclick="doDeposit()">💳 Gerar Invoice xRocket</button>
+        </div>
+        <div id="dep-result"></div>
+      </div>
+
+      <!-- WALLET -->
+      <div class="page" id="page-wallet">
+        <div class="ph"><div><div class="pt">CARTEIRA</div><div class="ps">Saldo e histórico de transacções</div></div></div>
+        <div class="metrics" style="grid-template-columns:1fr 1fr;max-width:460px">
+          <div class="mc"><div class="mc-l">SALDO DISPONÍVEL</div><div class="mc-v ca" id="w-bal">0.0000</div><div class="mc-s">TON</div></div>
+          <div class="mc"><div class="mc-l">TOTAL GANHO</div><div class="mc-v cg" id="w-earned">0.0000</div><div class="mc-s">TON</div></div>
+        </div>
+        <div class="card">
+          <div class="card-t">SACAR TON</div>
+          <div class="alert alert-w">⚠️ Precisas de 25+ referências para sacar. Tens <span id="w-refs">0</span>/25.</div>
+          <div class="prog-wrap">
+            <div class="prog-lbls"><span>Referências</span><span id="w-refs-lbl">0/25</span></div>
+            <div class="prog-bar"><div class="prog-fill" id="w-prog" style="width:0%"></div></div>
+          </div>
+          <button class="btn btn-primary" id="withdraw-btn" onclick="doWithdraw()" disabled style="width:100%;opacity:.5">💎 Sacar TON</button>
+        </div>
+        <div class="card"><div class="card-t">TRANSACÇÕES</div><div class="tx-list" id="tx-list"></div></div>
+      </div>
+
+      <!-- REFERRAL -->
+      <div class="page" id="page-referral">
+        <div class="ph"><div><div class="pt">REFERÊNCIAS</div><div class="ps">Ganha 0.01 TON por cada utilizador convidado</div></div></div>
+        <div class="card">
+          <div class="card-t">O TEU LINK</div>
+          <div class="ref-box">
+            <span class="ref-link" id="ref-link">—</span>
+            <button class="copy-btn" onclick="copyRef()">Copiar</button>
+          </div>
+          <div class="metrics" style="grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0">
+            <div class="mc"><div class="mc-l">REFERÊNCIAS</div><div class="mc-v ct" id="r-count">0</div></div>
+            <div class="mc"><div class="mc-l">TON GANHO</div><div class="mc-v cg" id="r-ton">0.0000</div></div>
+            <div class="mc"><div class="mc-l">MÍNIMO SAQUE</div><div class="mc-v cy">25</div></div>
+          </div>
+          <div class="prog-wrap" style="margin-top:16px">
+            <div class="prog-lbls"><span>Progresso para saque</span><span id="r-prog-lbl">0/25</span></div>
+            <div class="prog-bar"><div class="prog-fill" id="r-prog" style="width:0%"></div></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:10px">Partilha o link e recebe 0.01 TON assim que o utilizador se registar.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+let selectedDep = null;
+
+const DEMO_TASKS = [
+  {id:1,title:'Traduzir artigo de inglês para PT',description:'Artigo de 800 palavras sobre blockchain',reward:0.5,deadline:'24h',status:'open',advertiser_id:99},
+  {id:2,title:'Criar logo para projecto Web3',description:'Logo vectorial, formato SVG + PNG',reward:1.2,deadline:'3 dias',status:'open',advertiser_id:99},
+  {id:3,title:'Escrever post para LinkedIn',description:'Sobre o ecossistema TON, 500 palavras',reward:0.3,deadline:'12h',status:'open',advertiser_id:99},
+  {id:4,title:'Testar aplicação mobile',description:'QA manual em iOS e Android',reward:0.8,deadline:'48h',status:'in_progress',advertiser_id:99},
+  {id:5,title:'Configurar servidor VPS',description:'Ubuntu 22.04, Nginx, SSL',reward:2.0,deadline:'',status:'open',advertiser_id:99},
+];
+const DEMO_TX = [
+  {type:'deposit',note:'Depósito 1 TON via xRocket',amount:1.0,date:'2025-04-15'},
+  {type:'payment',note:'Escrow — Criar logo para projecto Web3',amount:-1.2,date:'2025-04-14'},
+  {type:'receipt',note:'Pagamento por tarefa concluída #3',amount:0.8,date:'2025-04-12'},
+  {type:'deposit',note:'Depósito 0.5 TON via xRocket',amount:0.5,date:'2025-04-10'},
+];
+
+// Telegram auth callback (chamado pelo widget oficial)
+function onTelegramAuth(user) {
+  currentUser = {
+    id: user.id,
+    name: user.first_name + (user.last_name ? ' ' + user.last_name : ''),
+    username: user.username || ('user' + user.id),
+    photo: user.photo_url || null,
+    balance: 0, referral_count: 0, earned: 0, created: 0, done: 0,
+  };
+  closeLogin();
+  loadDashboard();
+}
+
+function demoLogin() {
+  currentUser = {id:123456789,name:'Demo User',username:'demouser',photo:null,
+    balance:1.35,referral_count:7,earned:0.8,created:2,done:1};
+  closeLogin();
+  loadDashboard();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('landing').style.display='block';
+  showToast('Sessão terminada.','ok');
+}
+
+function openLogin(){ document.getElementById('loginOverlay').classList.add('open') }
+function closeLogin(){ document.getElementById('loginOverlay').classList.remove('open') }
+document.getElementById('loginOverlay').addEventListener('click',function(e){if(e.target===this)closeLogin()});
+function closeTaskModal(){ document.getElementById('taskOverlay').classList.remove('open') }
+document.getElementById('taskOverlay').addEventListener('click',function(e){if(e.target===this)closeTaskModal()});
+
+function openTaskModal(task) {
+  const u = currentUser;
+  const isOwner = u && task.advertiser_id === u.id;
+  const isExec  = u && task.executor_id  === u.id;
+  const badges  = {open:'b-open',in_progress:'b-prog',pending_review:'b-rev',completed:'b-done',cancelled:'b-can'};
+  const labels  = {open:'Aberta',in_progress:'Em Progresso',pending_review:'A Rever',completed:'Concluída',cancelled:'Cancelada'};
+  let actions = '';
+  if(task.status==='open'&&!isOwner) actions+=`<button class="btn btn-primary btn-sm" onclick="acceptTask(${task.id})">✅ Aceitar</button>`;
+  if(task.status==='in_progress'&&isExec) actions+=`<button class="btn btn-primary btn-sm" onclick="submitTask(${task.id})">📤 Submeter</button>`;
+  if(task.status==='pending_review'&&isOwner){
+    actions+=`<button class="btn btn-primary btn-sm" onclick="approveTask(${task.id})">✅ Aprovar</button>`;
+    actions+=`<button class="btn btn-danger btn-sm" onclick="rejectTask(${task.id})">❌ Rejeitar</button>`;
+  }
+  if(task.status==='open'&&isOwner) actions+=`<button class="btn btn-danger btn-sm" onclick="cancelTask(${task.id})">🗑️ Cancelar</button>`;
+  document.getElementById('taskModalContent').innerHTML=`
+    <div class="tmodal-hd"><div class="tmodal-t">#${task.id} — ${task.title}</div><span class="badge ${badges[task.status]||'b-done'}">${labels[task.status]||task.status}</span></div>
+    ${task.description?`<div style="color:var(--muted);font-size:12px;font-style:italic;margin-bottom:16px">${task.description}</div>`:''}
+    <div class="meta-row"><span class="meta-k">Recompensa</span><span style="color:var(--green);font-family:'Bebas Neue',sans-serif;font-size:18px">${task.reward.toFixed(4)} TON</span></div>
+    <div class="meta-row"><span class="meta-k">Prazo</span><span>${task.deadline||'Sem prazo'}</span></div>
+    <div class="meta-row"><span class="meta-k">Estado</span><span class="badge ${badges[task.status]||'b-done'}">${labels[task.status]||task.status}</span></div>
+    ${actions?`<div class="modal-actions">${actions}</div>`:''}
+  `;
+  document.getElementById('taskOverlay').classList.add('open');
+}
+
+function loadDashboard() {
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  const u = currentUser;
+  const ava = document.getElementById('sbAva');
+  if(u.photo) ava.innerHTML=`<img src="${u.photo}" alt=""/>`;
+  else ava.textContent=u.name[0].toUpperCase();
+  document.getElementById('sbName').textContent=u.name;
+  document.getElementById('sbBal').textContent=(u.balance||0).toFixed(4)+' TON';
+  document.getElementById('homeGreet').textContent='OLÁ, '+u.name.split(' ')[0].toUpperCase();
+  document.getElementById('m-bal').textContent=(u.balance||0).toFixed(4);
+  document.getElementById('m-created').textContent=u.created||0;
+  document.getElementById('m-done').textContent=u.done||0;
+  document.getElementById('m-refs').textContent=u.referral_count||0;
+  renderTaskList('home-tasks-list',DEMO_TASKS.slice(0,3));
+  renderTaskList('tasks-list',DEMO_TASKS.filter(t=>t.status==='open'));
+  document.getElementById('w-bal').textContent=(u.balance||0).toFixed(4);
+  document.getElementById('w-earned').textContent=(u.earned||0).toFixed(4);
+  const refs=u.referral_count||0;
+  document.getElementById('w-refs').textContent=refs;
+  document.getElementById('w-refs-lbl').textContent=refs+'/25';
+  const pct=Math.min(refs/25*100,100);
+  document.getElementById('w-prog').style.width=pct+'%';
+  if(refs>=25){const b=document.getElementById('withdraw-btn');b.disabled=false;b.style.opacity='1';}
+  document.getElementById('ref-link').textContent=`https://t.me/TaskHub_V1_Bot?start=${u.id}`;
+  document.getElementById('r-count').textContent=refs;
+  document.getElementById('r-ton').textContent=(refs*0.01).toFixed(4);
+  document.getElementById('r-prog-lbl').textContent=refs+'/25';
+  document.getElementById('r-prog').style.width=pct+'%';
+  renderTx();
+  nav('home');
+}
+
+function renderTaskList(elId,tasks){
+  const el=document.getElementById(elId);
+  if(!tasks||!tasks.length){el.innerHTML='<div class="empty"><div class="empty-ico">📋</div>Sem tarefas disponíveis.</div>';return;}
+  const badges={open:'b-open',in_progress:'b-prog',pending_review:'b-rev',completed:'b-done',cancelled:'b-can'};
+  const labels={open:'Aberta',in_progress:'Em Progresso',pending_review:'A Rever',completed:'Concluída',cancelled:'Cancelada'};
+  el.innerHTML=tasks.map(t=>`<div class="tc" onclick='openTaskModal(${JSON.stringify(t)})'><span class="tc-id">#${t.id}</span><div class="tc-info"><div class="tc-t">${t.title}</div><div class="tc-d">${t.description||'—'}</div></div><span class="tc-r">${t.reward.toFixed(2)} TON</span><span class="badge ${badges[t.status]||'b-done'}">${labels[t.status]||t.status}</span></div>`).join('');
+}
+
+function renderTx(){
+  const el=document.getElementById('tx-list');
+  const icons={deposit:'💚',payment:'🔴',receipt:'💎'};
+  const cls={deposit:'d',payment:'p',receipt:'r'};
+  el.innerHTML=DEMO_TX.map(t=>`<div class="tx"><div class="tx-ico ${cls[t.type]||'d'}">${icons[t.type]||'💱'}</div><div class="tx-i"><div class="tx-note">${t.note}</div><div class="tx-date">${t.date}</div></div><div class="tx-amt ${t.amount>0?'pos':'neg'}">${t.amount>0?'+':''}${t.amount.toFixed(4)} TON</div></div>`).join('');
+}
+
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  document.getElementById('nav-'+page).classList.add('on');
+}
+
+function acceptTask(id){const t=DEMO_TASKS.find(x=>x.id===id);if(!t)return;t.status='in_progress';t.executor_id=currentUser.id;closeTaskModal();showToast('✅ Tarefa aceite!','ok');renderTaskList('tasks-list',DEMO_TASKS.filter(x=>x.status==='open'));renderTaskList('home-tasks-list',DEMO_TASKS.slice(0,3));}
+function submitTask(id){const t=DEMO_TASKS.find(x=>x.id===id);if(!t)return;t.status='pending_review';closeTaskModal();showToast('📤 Conclusão submetida!','ok');}
+function approveTask(id){const t=DEMO_TASKS.find(x=>x.id===id);if(!t)return;t.status='completed';currentUser.balance=(currentUser.balance||0)+t.reward;document.getElementById('sbBal').textContent=currentUser.balance.toFixed(4)+' TON';document.getElementById('m-bal').textContent=currentUser.balance.toFixed(4);document.getElementById('w-bal').textContent=currentUser.balance.toFixed(4);closeTaskModal();showToast(`🎉 Aprovado! +${t.reward.toFixed(4)} TON creditados.`,'ok');}
+function rejectTask(id){const t=DEMO_TASKS.find(x=>x.id===id);if(!t)return;t.status='in_progress';closeTaskModal();showToast('❌ Submissão rejeitada.','err');}
+function cancelTask(id){const t=DEMO_TASKS.find(x=>x.id===id);if(!t)return;t.status='cancelled';currentUser.balance=(currentUser.balance||0)+t.reward;document.getElementById('sbBal').textContent=currentUser.balance.toFixed(4)+' TON';closeTaskModal();showToast(`🗑️ Tarefa cancelada. +${t.reward.toFixed(4)} TON devolvidos.`,'ok');renderTaskList('tasks-list',DEMO_TASKS.filter(x=>x.status==='open'));}
+
+function createTask(){
+  const title=document.getElementById('c-title').value.trim();
+  const desc=document.getElementById('c-desc').value.trim();
+  const reward=parseFloat(document.getElementById('c-reward').value);
+  const dl=document.getElementById('c-deadline').value.trim();
+  if(!title){showToast('⚠️ Escreve um título.','err');return;}
+  if(!reward||reward<=0){showToast('⚠️ Valor de recompensa inválido.','err');return;}
+  if((currentUser.balance||0)<reward){showToast('❌ Saldo insuficiente.','err');return;}
+  const newTask={id:DEMO_TASKS.length+1,title,description:desc||null,reward,deadline:dl||null,status:'open',advertiser_id:currentUser.id};
+  DEMO_TASKS.unshift(newTask);
+  currentUser.balance-=reward;currentUser.created=(currentUser.created||0)+1;
+  document.getElementById('sbBal').textContent=currentUser.balance.toFixed(4)+' TON';
+  document.getElementById('m-bal').textContent=currentUser.balance.toFixed(4);
+  document.getElementById('m-created').textContent=currentUser.created;
+  document.getElementById('c-title').value='';document.getElementById('c-desc').value='';
+  document.getElementById('c-reward').value='';document.getElementById('c-deadline').value='';
+  showToast(`🎉 Tarefa publicada! ${reward.toFixed(4)} TON em escrow.`,'ok');
+  nav('tasks');renderTaskList('tasks-list',DEMO_TASKS.filter(t=>t.status==='open'));
+}
+
+function selDep(val,el){
+  document.querySelectorAll('.dep-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  if(val==='custom'){document.getElementById('dep-custom-wrap').style.display='block';selectedDep=null;document.getElementById('dep-selected').textContent='Introduz o valor no campo acima';}
+  else{document.getElementById('dep-custom-wrap').style.display='none';selectedDep=val;document.getElementById('dep-selected').textContent=`Valor seleccionado: ${val} TON`;}
+}
+
+function doDeposit(){
+  let amt=selectedDep;
+  if(!amt){const cv=parseFloat(document.getElementById('dep-custom-val').value);if(!cv||cv<=0){showToast('⚠️ Selecciona um valor.','err');return;}amt=cv;}
+  document.getElementById('dep-result').innerHTML=`<div class="card" style="border-color:var(--accent);margin-top:16px"><div class="card-t">🧾 INVOICE GERADA</div><div style="margin-bottom:12px"><div class="meta-row"><span class="meta-k">Valor</span><span style="color:var(--green);font-family:'Bebas Neue',sans-serif;font-size:18px">${amt} TON</span></div><div class="meta-row"><span class="meta-k">Invoice ID</span><span style="color:var(--muted)">inv_${Date.now()}</span></div><div class="meta-row"><span class="meta-k">Expira em</span><span>60 minutos</span></div></div><div class="alert alert-i" style="margin-bottom:12px">ℹ️ Em produção abrirá o xRocket para pagamento. Esta é uma demonstração.</div><button class="btn btn-primary" style="width:100%" onclick="simulatePaid(${amt})">✅ Simular Pagamento Confirmado</button></div>`;
+}
+
+function simulatePaid(amt){
+  currentUser.balance=(currentUser.balance||0)+parseFloat(amt);
+  document.getElementById('sbBal').textContent=currentUser.balance.toFixed(4)+' TON';
+  document.getElementById('m-bal').textContent=currentUser.balance.toFixed(4);
+  document.getElementById('w-bal').textContent=currentUser.balance.toFixed(4);
+  document.getElementById('dep-result').innerHTML='';
+  document.querySelectorAll('.dep-opt').forEach(e=>e.classList.remove('sel'));
+  selectedDep=null;document.getElementById('dep-selected').textContent='Nenhum valor seleccionado';
+  showToast(`✅ ${amt} TON adicionados ao saldo!`,'ok');
+}
+
+function doWithdraw(){
+  if((currentUser.referral_count||0)<25){showToast('❌ Precisas de 25+ referências.','err');return;}
+  const amt=currentUser.balance||0;if(amt<0.01){showToast('❌ Saldo insuficiente.','err');return;}
+  currentUser.balance=0;document.getElementById('sbBal').textContent='0.0000 TON';
+  document.getElementById('m-bal').textContent='0.0000';document.getElementById('w-bal').textContent='0.0000';
+  showToast(`💎 ${amt.toFixed(4)} TON enviados via xRocket!`,'ok');
+}
+
+function copyRef(){navigator.clipboard.writeText(document.getElementById('ref-link').textContent).then(()=>showToast('🔗 Link copiado!','ok'));}
+
+let toastTimer;
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
